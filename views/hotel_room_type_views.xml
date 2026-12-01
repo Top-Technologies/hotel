@@ -78,6 +78,7 @@
                             <field name="capacity"/>
                             <field name="child_capacity"/>
                             <field name="base_price"/>
+                            <field name="day_price"/>
                             <field name="breakfast_price"/>
                             <field name="currency_id" invisible="1"/>
                             <field name="active"/>

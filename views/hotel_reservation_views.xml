@@ -163,6 +163,8 @@
                         <group string="Stay">
                             <field name="source" readonly="state in ('checked_out', 'cancelled')"/>
                             <field name="room_type_id" readonly="state in ('checked_out', 'cancelled')"/>
+                            <field name="stay_rate_type" widget="radio" options="{'horizontal': true}"
+                                   readonly="state in ('checked_out', 'cancelled')"/>
                             <field name="room_id"
                                    domain="[('room_type_id', '=', room_type_id), ('status', 'in', ('clean', 'inspected', 'available', 'reserved')), ('id', 'not in', booked_room_ids)]"
                                    readonly="state in ('checked_out', 'cancelled')"/>

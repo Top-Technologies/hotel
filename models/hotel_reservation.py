@@ -145,6 +145,17 @@ class HotelReservation(models.Model):
     )
     adults = fields.Integer(string="Adults", default=1, required=True)
     children = fields.Integer(string="Children", default=0)
+    stay_rate_type = fields.Selection(
+        selection=[
+            ("night", "Night Rate"),
+            ("day", "Day Rate"),
+        ],
+        string="Rate Type",
+        default="night",
+        required=True,
+        tracking=True,
+        help="Select Night Rate for standard overnight stays or Day Rate for daytime/day-use stays.",
+    )
     breakfast_option = fields.Selection(
         selection=[
             ("without", "Without Breakfast"),
@@ -744,9 +755,12 @@ class HotelReservation(models.Model):
             self._sync_breakfast_consumption_records()
         return res
 
-    @api.depends("room_type_id", "guest_id", "checkin")
+    @api.depends("room_type_id", "room_type_id.base_price", "room_type_id.day_price", "stay_rate_type", "guest_id", "checkin")
     def _compute_base_rate(self):
         for reservation in self:
+            if reservation.stay_rate_type == "day" and reservation.room_type_id and reservation.room_type_id.day_price:
+                reservation.base_rate = reservation.room_type_id.day_price
+                continue
             product = reservation.room_type_id.product_id if reservation.room_type_id else False
             price = False
             pricelist = (
@@ -1796,6 +1810,7 @@ class HotelReservation(models.Model):
                 self.env.cr.execute(
                     """
                     ALTER TABLE hotel_reservation
+                    ADD COLUMN IF NOT EXISTS stay_rate_type varchar DEFAULT 'night',
                     ADD COLUMN IF NOT EXISTS reservation_type varchar DEFAULT 'guest',
                     ADD COLUMN IF NOT EXISTS staff_id integer,
                     ADD COLUMN IF NOT EXISTS staff_company_id integer,

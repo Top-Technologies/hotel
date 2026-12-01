@@ -51,6 +51,11 @@ class HotelRoomType(models.Model):
         currency_field="currency_id",
         help="Standard rate per night, used as the default reservation rate.",
     )
+    day_price = fields.Monetary(
+        string="Day Rate",
+        currency_field="currency_id",
+        help="Rate for daytime / day-use stays.",
+    )
     breakfast_price = fields.Monetary(
         string="Breakfast Price / Guest",
         currency_field="currency_id",
@@ -212,6 +217,7 @@ class HotelRoomType(models.Model):
                 self.env.cr.execute(
                     """
                     ALTER TABLE hotel_room_type
+                    ADD COLUMN IF NOT EXISTS day_price numeric DEFAULT 0.0,
                     ADD COLUMN IF NOT EXISTS breakfast_price numeric DEFAULT 0.0,
                     ADD COLUMN IF NOT EXISTS late_checkout_penalty_active boolean DEFAULT true,
                     ADD COLUMN IF NOT EXISTS checkout_time double precision DEFAULT 11.0,
