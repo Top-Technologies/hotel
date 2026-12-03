@@ -41,6 +41,8 @@
                             class="btn-primary" invisible="state == 'used'"/>
                     <button name="action_mark_not_used" type="object" string="Mark Not Used"
                             class="btn-secondary" invisible="state == 'not_used'"/>
+                    <button name="action_open_pos_order" type="object" string="Open POS Order"
+                            class="btn-secondary" invisible="not pos_order_id"/>
                     <field name="state" widget="statusbar" statusbar_visible="not_used,used"/>
                 </header>
                 <sheet>
@@ -59,6 +61,7 @@
                             <field name="day_number"/>
                             <field name="is_entitled"/>
                             <field name="quantity"/>
+                            <field name="pos_order_id" readonly="1" invisible="not pos_order_id"/>
                         </group>
                     </group>
                     <group string="Audit &amp; Record">
