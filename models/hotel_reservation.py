@@ -430,6 +430,13 @@ class HotelReservation(models.Model):
         compute="_compute_amounts",
         store=True,
     )
+    service_charge_amount = fields.Monetary(
+        string="Service Charge",
+        currency_field="currency_id",
+        compute="_compute_amounts",
+        store=True,
+        help="Configurable percentage of room revenue.",
+    )
     service_total = fields.Monetary(
         string="Services",
         currency_field="currency_id",
@@ -905,6 +912,7 @@ class HotelReservation(models.Model):
             reservation.room_total = room_charge
             reservation.service_total = services
             if reservation.reservation_type == "staff":
+                reservation.service_charge_amount = 0.0
                 # For staff reservations, accommodation is an internal cost (captured in internal_cost).
                 # Total stay cost includes accommodation + services.
                 total_stay_cost = (reservation.internal_cost or room_charge) + services
@@ -912,7 +920,10 @@ class HotelReservation(models.Model):
                 reservation.balance_due = max(0.0, services - deposit_effective)
                 reservation.refund_due = max(0.0, deposit_effective - services)
             else:
-                total = room_charge + services
+                pct = reservation.company_id.hotel_service_charge_pct or 0.0
+                service_charge = room_charge * pct / 100.0
+                reservation.service_charge_amount = service_charge
+                total = room_charge + service_charge + services
                 reservation.total = total
                 reservation.balance_due = max(0.0, total - deposit_effective)
                 reservation.refund_due = max(0.0, deposit_effective - total)
@@ -1363,11 +1374,29 @@ class HotelReservation(models.Model):
         return account
 
     def _folio_invoice_lines(self):
-        """Invoice lines for the guest folio: room charge plus extra services."""
+        """Invoice lines for the guest check-out invoice: room revenue, service charge, and late check-out."""
         self.ensure_one()
         lines = []
         if self.reservation_type != "staff":
             lines.append(Command.create(self._room_invoice_line_vals()))
+            if self.service_charge_amount and self.service_charge_amount > 0:
+                pct = self.company_id.hotel_service_charge_pct or 0.0
+                sc_account = (
+                    self.company_id.hotel_service_charge_account_id
+                    or self.room_type_id.income_account_id
+                    or self._get_income_account_for_product(
+                        self.room_type_id.product_id
+                        or self.env["hotel.config"].with_company(self.company_id)._hotel_default_product()
+                    )
+                )
+                sc_vals = {
+                    "name": _("Room Service Charge (%(pct)s%%)", pct=pct),
+                    "quantity": 1.0,
+                    "price_unit": self.service_charge_amount,
+                }
+                if sc_account:
+                    sc_vals["account_id"] = sc_account.id
+                lines.append(Command.create(sc_vals))
         for line in self.line_ids.filtered("billable"):
             vals = {
                 "name": line.name,
@@ -1824,7 +1853,8 @@ class HotelReservation(models.Model):
                     ADD COLUMN IF NOT EXISTS breakfast_amount_per_night numeric DEFAULT 0.0,
                     ADD COLUMN IF NOT EXISTS breakfast_total numeric DEFAULT 0.0,
                     ADD COLUMN IF NOT EXISTS late_checkout_minutes integer DEFAULT 0,
-                    ADD COLUMN IF NOT EXISTS late_checkout_penalty numeric DEFAULT 0.0;
+                    ADD COLUMN IF NOT EXISTS late_checkout_penalty numeric DEFAULT 0.0,
+                    ADD COLUMN IF NOT EXISTS service_charge_amount numeric DEFAULT 0.0;
                     """
                 )
         except Exception:

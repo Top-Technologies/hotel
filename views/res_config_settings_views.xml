@@ -111,6 +111,17 @@
                             <field name="hotel_income_account_id"
                                    options="{'no_create': True}"/>
                         </setting>
+                        <setting id="hotel_service_charge_setting"
+                                 string="Room Service Charge (%)"
+                                 help="Percentage of room revenue added as a Service Charge on guest check-out invoices.">
+                            <field name="hotel_service_charge_pct"/>
+                        </setting>
+                        <setting id="hotel_service_charge_account_setting"
+                                 string="Service Charge Account"
+                                 help="Income account credited for the room service charge on guest invoices.">
+                            <field name="hotel_service_charge_account_id"
+                                   options="{'no_create': True}"/>
+                        </setting>
                         <setting id="hotel_receivable_account_setting"
                                  string="Hotel Receivable Account"
                                  help="Default customer receivable account for hotel guests.">

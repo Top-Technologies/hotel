@@ -274,6 +274,19 @@ class ResCompany(models.Model):
         default=15.0,
         digits="Discount",
     )
+    hotel_service_charge_pct = fields.Float(
+        string="Room Service Charge (%)",
+        default=0.0,
+        digits="Discount",
+        help="Percentage of room revenue added as a Service Charge on guest check-out invoices.",
+    )
+    hotel_service_charge_account_id = fields.Many2one(
+        comodel_name="account.account",
+        string="Service Charge Account",
+        domain="[('account_type', 'in', ('income', 'income_other'))]",
+        check_company=True,
+        help="Income account credited for the room service charge on guest invoices.",
+    )
 
     def _register_hook(self):
         super()._register_hook()
@@ -282,7 +295,9 @@ class ResCompany(models.Model):
                 self.env.cr.execute(
                     """
                     ALTER TABLE res_company
-                    ADD COLUMN IF NOT EXISTS hotel_breakfast_price double precision DEFAULT 0.0;
+                    ADD COLUMN IF NOT EXISTS hotel_breakfast_price double precision DEFAULT 0.0,
+                    ADD COLUMN IF NOT EXISTS hotel_service_charge_pct double precision DEFAULT 0.0,
+                    ADD COLUMN IF NOT EXISTS hotel_service_charge_account_id integer;
                     """
                 )
         except Exception:

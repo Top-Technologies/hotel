@@ -189,6 +189,7 @@
                             <field name="discount" readonly="state in ('checked_out', 'cancelled')"/>
                             <field name="internal_cost" invisible="reservation_type != 'staff'" class="fw-bold text-info"/>
                             <field name="room_total" invisible="reservation_type == 'staff'"/>
+                            <field name="service_charge_amount" invisible="service_charge_amount == 0 or reservation_type == 'staff'"/>
                             <field name="service_total"/>
                             <field name="late_checkout_penalty" class="fw-bold text-danger" invisible="late_checkout_penalty == 0"/>
                             <field name="total" class="fw-bold"/>

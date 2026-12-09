@@ -79,6 +79,21 @@ class ResConfigSettings(models.TransientModel):
         help="Default income account for room accommodation revenue when not "
         "set on the room type or product.",
     )
+    hotel_service_charge_pct = fields.Float(
+        string="Room Service Charge (%)",
+        related="company_id.hotel_service_charge_pct",
+        readonly=False,
+        help="Percentage of room revenue added as a Service Charge on guest check-out invoices.",
+    )
+    hotel_service_charge_account_id = fields.Many2one(
+        comodel_name="account.account",
+        string="Service Charge Account",
+        related="company_id.hotel_service_charge_account_id",
+        readonly=False,
+        domain="[('account_type', 'in', ('income', 'income_other'))]",
+        check_company=True,
+        help="Income account credited for the room service charge on guest invoices.",
+    )
     hotel_receivable_account_id = fields.Many2one(
         comodel_name="account.account",
         string="Hotel Receivable Account",

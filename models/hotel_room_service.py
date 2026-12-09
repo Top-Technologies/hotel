@@ -270,22 +270,7 @@ class HotelRoomServiceOrder(models.Model):
         method = self._room_charge_payment_method()
         self._ensure_payment_method_on_config(config, method)
 
-        # The folio charge first: it raises before anything is created when
-        # the guest invoice is already posted.
-        try:
-            self._post_folio_charge()
-        except UserError:
-            raise
-        except Exception as error:
-            raise UserError(
-                _(
-                    "Could not charge room service %(order)s to the guest folio "
-                    "of %(reservation)s:\n%(error)s",
-                    order=self.name,
-                    reservation=self.reservation_id.name,
-                    error=error,
-                )
-            ) from error
+        # Food & room service orders are billed directly in POS, not on the room check-out invoice.
         try:
             pos_order = self._create_pos_order(session, method)
         except UserError:
