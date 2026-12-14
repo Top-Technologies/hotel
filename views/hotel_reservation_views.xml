@@ -292,6 +292,7 @@
                         <page string="Guest Registration" name="registration">
                             <group>
                                 <group>
+                                    <field name="guest_id" string="Customer Name" readonly="1"/>
                                     <field name="id_type" required="reservation_type != 'staff'" readonly="state in ('checked_out', 'cancelled')"/>
                                     <field name="id_number" required="reservation_type != 'staff'" readonly="state in ('checked_out', 'cancelled')"/>
                                     <field name="id_document"
