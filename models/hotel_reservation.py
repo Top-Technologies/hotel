@@ -86,6 +86,11 @@ class HotelReservation(models.Model):
         tracking=True,
         index=True,
     )
+    customer_name = fields.Char(
+        string="Customer Name",
+        tracking=True,
+        help="Free-text customer/guest name for guest registration.",
+    )
     source = fields.Selection(
         selection=[
             ("walkin", "Book"),
@@ -1854,7 +1859,8 @@ class HotelReservation(models.Model):
                     ADD COLUMN IF NOT EXISTS breakfast_total numeric DEFAULT 0.0,
                     ADD COLUMN IF NOT EXISTS late_checkout_minutes integer DEFAULT 0,
                     ADD COLUMN IF NOT EXISTS late_checkout_penalty numeric DEFAULT 0.0,
-                    ADD COLUMN IF NOT EXISTS service_charge_amount numeric DEFAULT 0.0;
+                    ADD COLUMN IF NOT EXISTS service_charge_amount numeric DEFAULT 0.0,
+                    ADD COLUMN IF NOT EXISTS customer_name varchar;
                     """
                 )
         except Exception:
