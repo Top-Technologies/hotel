@@ -1401,6 +1401,9 @@ class HotelReservation(models.Model):
                 }
                 if sc_account:
                     sc_vals["account_id"] = sc_account.id
+                sc_taxes = self.company_id.hotel_service_charge_tax_ids
+                if sc_taxes:
+                    sc_vals["tax_ids"] = [Command.set(sc_taxes.ids)]
                 lines.append(Command.create(sc_vals))
         for line in self.line_ids.filtered("billable"):
             vals = {

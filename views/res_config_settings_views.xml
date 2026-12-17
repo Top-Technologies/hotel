@@ -122,6 +122,13 @@
                             <field name="hotel_service_charge_account_id"
                                    options="{'no_create': True}"/>
                         </setting>
+                        <setting id="hotel_service_charge_tax_setting"
+                                 string="Service Charge Taxes"
+                                 help="Taxes applied to the room service charge line on guest invoices.">
+                            <field name="hotel_service_charge_tax_ids"
+                                   widget="many2many_tags"
+                                   options="{'no_create': True}"/>
+                        </setting>
                         <setting id="hotel_receivable_account_setting"
                                  string="Hotel Receivable Account"
                                  help="Default customer receivable account for hotel guests.">

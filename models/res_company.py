@@ -287,6 +287,14 @@ class ResCompany(models.Model):
         check_company=True,
         help="Income account credited for the room service charge on guest invoices.",
     )
+    hotel_service_charge_tax_ids = fields.Many2many(
+        comodel_name="account.tax",
+        relation="res_company_hotel_service_charge_tax_rel",
+        string="Service Charge Taxes",
+        domain="[('type_tax_use', '=', 'sale')]",
+        check_company=True,
+        help="Taxes applied to the room service charge line on guest invoices.",
+    )
 
     def _register_hook(self):
         super()._register_hook()

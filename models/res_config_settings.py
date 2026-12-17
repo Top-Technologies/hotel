@@ -94,6 +94,15 @@ class ResConfigSettings(models.TransientModel):
         check_company=True,
         help="Income account credited for the room service charge on guest invoices.",
     )
+    hotel_service_charge_tax_ids = fields.Many2many(
+        comodel_name="account.tax",
+        string="Service Charge Taxes",
+        related="company_id.hotel_service_charge_tax_ids",
+        readonly=False,
+        domain="[('type_tax_use', '=', 'sale')]",
+        check_company=True,
+        help="Taxes applied to the room service charge line on guest invoices.",
+    )
     hotel_receivable_account_id = fields.Many2one(
         comodel_name="account.account",
         string="Hotel Receivable Account",
